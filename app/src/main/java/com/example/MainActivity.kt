@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
                                 ExploreMembersScreen(viewModel = gameViewModel)
                             }
                             GameScreen.OUTSIDE_HOUSE -> {
-                                OutsideHouseScreen(viewModel = gameViewModel)
+                                BgmiLobbyScreen(viewModel = gameViewModel)
                             }
                             GameScreen.PRO_FEATURE_MENU -> {
                                 ProFeatureScreen(viewModel = gameViewModel)
@@ -65,6 +65,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            }
         }
     }
+}
