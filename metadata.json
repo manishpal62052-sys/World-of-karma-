@@ -1,0 +1,6 @@
+{
+  "name": "World of Karma",
+  "description": "An immersive 10-level karma and roleplay adventure game with moral choices, parent selection, team management, and karma worlds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
