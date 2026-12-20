@@ -2,10 +2,17 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
-
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val KarmaMidnight = Color(0xFF0A0020)
+val KarmaDeepPurple = Color(0xFF1A0033)
+val KarmaSurface = Color(0xFF1E1038)
+val KarmaCardBorder = Color(0xFF5A3B86)
+val KarmaGold = Color(0xFFFFD700)
+val KarmaGoldDark = Color(0xFFB8860B)
+val KarmaViolet = Color(0xFFEE82EE)
+val KarmaVioletBright = Color(0xFFB84DFF)
+val KarmaEmerald = Color(0xFF00FF88)
+val KarmaEmeraldDark = Color(0xFF059669)
+val KarmaCrimson = Color(0xFFFF4D4D)
+val KarmaSky = Color(0xFF4DA6FF)
+val KarmaTextPrimary = Color(0xFFFFFFFF)
+val KarmaTextMuted = Color(0xFFCBBBD9)

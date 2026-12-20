@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Private player profile and saved World of Karma progress scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Player display name." },
+        "wallet": { "type": "number", "description": "Violet Wallet virtual balance." },
+        "level": { "type": "integer", "description": "Current level (1-10)." },
+        "task": { "type": "integer", "description": "Current mission task (1-10)." },
+        "best": { "type": "integer", "description": "Best karma decisions count." },
+        "better": { "type": "integer", "description": "Better karma decisions count." },
+        "bad": { "type": "integer", "description": "Bad karma decisions count." },
+        "betterPending": { "type": "integer", "description": "Pending better count towards level up." },
+        "selectedFamilyIndex": { "type": "integer", "description": "Selected family index (0-9)." },
+        "selectedGender": { "type": "string", "enum": ["Male", "Female"] },
+        "rank": { "type": "string", "enum": ["Normal", "GARNET", "AMETHY"] },
+        "inventory": { "type": "array", "description": "Owned inventory items." },
+        "equippedItems": { "type": "array", "description": "Currently equipped items." },
+        "rewardedMissions": { "type": "array", "description": "Keys of missions already rewarded." },
+        "purchaseHistory": { "type": "array", "description": "Verified store purchase labels." },
+        "activeFace": { "type": "string" },
+        "activeCloth": { "type": "string" },
+        "activeVoicePack": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "displayName", "wallet", "level", "task", "createdAt", "updatedAt"]
+    },
+    "WalletTransactionRecord": {
+      "title": "WalletTransactionRecord",
+      "description": "Immutable Violet Wallet transaction record under users/{userId}/transactions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "prevBalance": { "type": "number" },
+        "delta": { "type": "number" },
+        "newBalance": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "prevBalance", "delta", "newBalance", "createdAt"]
+    },
+    "PublicPlayer": {
+      "title": "PublicPlayer",
+      "description": "Non-PII public player card for real-time discovery and lobby status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "rank": { "type": "string", "enum": ["Normal", "GARNET", "AMETHY"] },
+        "gender": { "type": "string", "enum": ["Male", "Female"] },
+        "level": { "type": "integer" },
+        "online": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "rank", "gender", "level", "online", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Cross-user friend relationship document linking two players.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "toUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "toName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "blocked"] },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "fromName", "toName", "status", "memberUids", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time direct message exchanged strictly between two users.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "recipientId", "senderName", "text", "memberUids", "createdAt"]
+    },
+    "SquadRoom": {
+      "title": "SquadRoom",
+      "description": "Real-time multiplayer squad room supporting up to 4 players.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "roomName": { "type": "string" },
+        "status": { "type": "string", "enum": ["lobby", "ready", "in_match", "finished"] },
+        "memberUids": { "type": "array" },
+        "memberNames": { "type": "array" },
+        "readyUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostUid", "roomName", "status", "memberUids", "memberNames", "readyUids", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Private player progress and wallet owned strictly by userId."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransactionRecord" },
+      "description": "Immutable wallet transactions owned strictly by userId."
+    },
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/PublicPlayer" },
+      "description": "Public non-PII player directory card for online discovery."
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests and accepted/blocked friendships between two UIDs."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Direct messages strictly readable by senderId and recipientId."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/SquadRoom" },
+      "description": "Multiplayer 4-player squad rooms."
+    }
+  }
+}

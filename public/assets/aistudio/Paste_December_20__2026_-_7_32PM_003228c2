@@ -1,0 +1,1031 @@
+# WORLD OF KARMA
+## COMPLETE GAME DEVELOPMENT MASTER PROMPT
+
+**IMPORTANT INSTRUCTION:** Act as a professional 3D game developer, multiplayer game architect, UI/UX designer, backend developer and Android game optimization expert.
+
+Build a complete, realistic, open-world, multiplayer 3D mobile game named **WORLD OF KARMA**.
+
+The game must be interactive and playable. Do not create only static screens, mockups or non-functional buttons. Every feature must work properly.
+
+Develop the game step by step. Complete one development phase, test it, fix errors and then move to the next phase. Preserve all previously completed features.
+
+---
+
+# PART 1: GAME START AND ACCOUNT SYSTEM
+
+### 1. Welcome Screen
+- Display the game title: WORLD OF KARMA.
+- Create a professional and attractive game start screen.
+- Add two options:
+  1. CREATE PROFILE
+  2. LOGIN
+
+### 2. Create Profile
+Allow the player to:
+- Create a unique username.
+- Create a password.
+- Confirm the password.
+- Save the account securely.
+- Prevent duplicate usernames.
+- Show suitable error messages if information is incorrect.
+
+### 3. Login
+- Allow players to log in using their previously created username and password.
+- Remember the account securely.
+- Add logout and account recovery options.
+
+### 4. Downloading Screen
+Immediately after successful login, display:
+
+**"Downloading your assets..."**
+
+Show a horizontal progress bar that slowly increases from 1% to 100%.
+
+Display the percentage beside the progress bar.
+
+After reaching 100%, automatically open the character selection screen.
+
+The progress must be connected to actual loading wherever possible. Do not falsely claim that assets have downloaded if they have not.
+
+---
+
+# PART 2: CHARACTER AND FAMILY SELECTION
+
+Display the heading:
+
+**"BE THE SON"**
+
+Show 10 selectable families. Each family must have two characters, one female and one male.
+
+1. Anisha (Female) – Prem (Male)
+2. Shweta (Female) – Dashrath (Male)
+3. Lali (Female) – Rahul (Male)
+4. Anisha (Female) – Suraj (Male)
+5. Romi (Female) – Arpit (Male)
+6. Sakshi (Female) – Izrarul (Male)
+7. Somiya (Female) – Adarsh (Male)
+8. Khushi (Female) – Piyush (Male)
+9. Kriti (Female) – Ishal (Male)
+10. Lipi (Female) – Anurag (Male)
+
+Requirements:
+- Show all families in an attractive selection interface.
+- Allow the player to select a character.
+- Save the selected character in the player's profile.
+- Provide suitable male and female character models and outfits.
+- Allow players to customize their characters later.
+
+After selection, load the game world.
+
+---
+
+# PART 3: REALISTIC 3D VILLAGE WORLD
+
+Create a realistic and explorable 3D environment.
+
+The starting location should be a village with:
+- Houses and doors.
+- Roads and walking paths.
+- Trees and plants.
+- Fields and open spaces.
+- Nearby houses.
+- Parents and other NPC characters.
+- Realistic environmental sounds.
+- Daylight and natural lighting.
+
+The selected character must spawn standing outside the main house door.
+
+The player's parents should be nearby.
+
+The player's team should contain four members. Another group of four players should be visible near a neighboring house.
+
+### Camera and Sound
+- Provide a 360-degree camera rotation.
+- Allow players to look around freely.
+- Add realistic footsteps and environmental sounds.
+- Use spatial audio so nearby sounds feel closer and distant sounds feel farther away.
+- Add suitable echo and environmental effects.
+
+### Opening Voice Announcement
+
+Play this exact announcement:
+
+"Welcome to the world of karma, play your karma, sorry play your role safe because karma always returns back."
+
+Use a clear, cinematic and immersive game voice.
+
+---
+
+# PART 4: EXPLORE YOUR MEMBER AND TEAM SYSTEM
+
+At the beginning of the game, show an option:
+
+**"EXPLORE YOUR MEMBER"**
+
+When the player clicks it, open the team discovery screen.
+
+### Team Formation
+- Every team must contain four members, including the player.
+- Show available online players.
+- Display each player's username, character and online status.
+- Add a SEND REQUEST button.
+- Allow players to accept or reject team requests.
+- When four members join, create the team automatically.
+- Display all four team members' profiles.
+
+### Auto Match
+Add an **AUTO MATCH** button.
+
+When clicked:
+- Search for available players.
+- Find suitable players for the team.
+- Send matching requests.
+- Add players only after they accept.
+- Stop searching when the team is full.
+
+### Team Interface
+Display:
+- Team member names.
+- Character details.
+- Online status.
+- Ready status.
+- Voice chat controls.
+- Invite and remove options where permitted.
+
+Do not allow a team to contain more than four members.
+
+---
+
+# PART 5: FRIEND SYSTEM
+
+Create a complete friend system.
+
+Features:
+1. Search for players by username.
+2. Send friend requests.
+3. Accept requests.
+4. Reject requests.
+5. Show the friends list.
+6. Display online and offline status.
+7. Remove friends.
+8. Block and report users.
+
+When a friend request is accepted, show:
+
+**"YOUR FRIENDS ARE ONLINE"**
+
+Below it display:
+
+**"SEND HIM A MESSAGE TO PLAY"**
+
+Provide two options:
+
+- MESSAGE
+- INVITE TO PLAY
+
+Private messaging must only be available after the friend request has been accepted.
+
+Add spam protection, privacy settings and reporting tools.
+
+---
+
+# PART 6: VOICE CHAT SYSTEM
+
+Create a working multiplayer voice chat system.
+
+Features:
+- Speaker ON/OFF.
+- Microphone ON/OFF.
+- Push-to-talk option.
+- Individual member mute.
+- Volume control.
+- Speaking indicator.
+- Team voice communication.
+
+Only authorized team members should be able to communicate through team voice chat.
+
+Use secure real-time communication. Ask for microphone permission before activating the microphone.
+
+---
+
+# PART 7: READY AND ENTER SYSTEM
+
+After the team has formed, display:
+
+**"READY TO ENTER"**
+
+Each of the four players must have a READY button.
+
+Rules:
+- All four players must press READY.
+- Display who is ready and who is not.
+- Do not start the match until all four members are ready.
+
+When everyone is ready:
+1. Display WAIT.
+2. Then display ENTER.
+3. Allow the team to enter the first mission together.
+
+If a player disconnects, handle the situation safely and allow the team to reconnect or find a replacement.
+
+---
+
+# PART 8: FIRST MISSION – HELP THE LOST CHILD
+
+The first mission should introduce players to the meaning of Karma.
+
+Mission story:
+
+A small boy is crying because he cannot find his mother.
+
+His mother is at a nearby fair.
+
+The four team members must work together to help the child safely reunite with his mother.
+
+Mission sequence:
+1. Players notice the crying child.
+2. A mission instruction appears.
+3. The team approaches the child.
+4. Players interact with the child.
+5. They help him find his mother using safe and appropriate assistance.
+6. The mother is found at the nearby fair.
+7. The child is reunited with his mother.
+8. The mother says thank you.
+9. The team returns to its original location.
+
+Keep the mission emotional, realistic and suitable for all ages.
+
+---
+
+# PART 9: KARMA DECISION SYSTEM
+
+After the first mission, introduce the Karma Decision System.
+
+Every level must contain 10 unique real-life missions.
+
+Every mission must offer three choices:
+
+1. BEST
+2. BETTER
+3. BAD
+
+The player must think carefully before selecting an option.
+
+### Decision Rules
+- BEST is the most helpful and responsible choice.
+- BETTER is a positive but less complete choice.
+- BAD is an unhelpful or irresponsible choice.
+
+Only positive decisions should allow mission progression.
+
+If the player selects BAD:
+- Do not unlock the next mission.
+- Keep the player on the same mission.
+- Display a TRY AGAIN option.
+- Provide a BACK option to review the decision.
+- Allow the player to make a better choice.
+
+Do not make the bad choice cause graphic or disturbing scenes.
+
+### Example Missions
+Create missions based on situations such as:
+
+1. Helping a lost child at a fair.
+2. Helping an injured bird by seeking appropriate assistance.
+3. Helping a person who needs support.
+4. Returning lost property to its rightful owner.
+5. Helping an elderly person cross the road safely.
+6. Cleaning a public place.
+7. Helping a student with studies.
+8. Listening to someone who is troubled and offering support.
+9. Preventing unnecessary water wastage.
+10. Helping a family facing difficulties.
+
+These are examples only. Create 100 unique missions across 10 levels. Do not repeat the same mission with only a different name or location.
+
+Every mission must have:
+- A unique story.
+- A clear objective.
+- Three decision choices.
+- An explanation of the choices.
+- A completion condition.
+- A Karma reward calculation.
+
+---
+
+# PART 10: TEN LEVELS AND 100 UNIQUE MISSIONS
+
+Create exactly 10 levels.
+
+Each level must have 10 different playable missions.
+
+Total: **10 Levels × 10 Missions = 100 Missions.**
+
+Requirements:
+- Each mission should have a unique environment or situation.
+- Include realistic NPC interactions.
+- Add suitable dialogue and objectives.
+- Save mission completion.
+- Display progress from 1/10 to 10/10 in each level.
+- Unlock the next level according to the Karma progression rules.
+- Never count the same decision or reward twice.
+
+Create a proper mission management system so that all 100 missions can be expanded and maintained separately.
+
+---
+
+# PART 11: VIOLET WALLET
+
+Create an in-game wallet named:
+
+**VIOLET WALLET**
+
+Display the wallet balance clearly on the player's screen.
+
+### Wallet Reward Rules
+
+| Decision | Reward |
+|---|---:|
+| BEST | +₹1 |
+| BETTER | +₹0.50 |
+| BAD | +₹0 |
+
+Examples:
+- One BEST decision adds ₹1.
+- One BETTER decision adds ₹0.50.
+- One BAD decision adds nothing.
+
+The wallet must update automatically after a valid mission decision.
+
+Important:
+- Never award the same mission reward twice.
+- Save wallet balance securely.
+- Validate rewards on the server.
+- Display a transaction history.
+- Do not allow players to modify their wallet balance manually.
+
+---
+
+# PART 12: PLAYER LEVEL PROGRESSION
+
+Create a separate player progression system.
+
+### Level Progression Rules
+
+1. One BEST decision increases the player's level progress by one.
+2. Two BETTER decisions together increase the player's level progress by one.
+3. One BETTER decision alone does not increase the level yet.
+4. A BAD decision does not increase the level.
+5. Never count the same decision twice.
+
+Keep track of unused BETTER progress so that two BETTER decisions can be combined.
+
+Show:
+- Current player level.
+- Progress to next level.
+- BEST decision count.
+- BETTER decision count.
+- BAD decision count.
+- Total completed missions.
+
+Keep the player level progression separate from the Violet Wallet balance.
+
+---
+
+# PART 13: THREE KARMA WORLDS
+
+After the required levels and Karma evaluation, create three different worlds.
+
+### 1. HEAVEN WORLD
+A beautiful, peaceful and bright environment.
+
+Include:
+- Beautiful buildings.
+- Green gardens.
+- Attractive roads.
+- Peaceful atmosphere.
+- Special environmental effects.
+
+### 2. MIDDLE WORLD
+A balanced environment.
+
+Include:
+- Normal houses.
+- Roads.
+- Gardens.
+- Everyday surroundings.
+- Balanced lighting.
+
+### 3. HELL WORLD
+A fictional fantasy environment.
+
+Include:
+- Dark atmospheric lighting.
+- Fantasy buildings.
+- Dramatic surroundings.
+- Special environmental effects.
+
+Keep the Hell World non-graphic and suitable for all ages.
+
+The world a player enters must depend on their overall Karma score.
+
+Do not randomly assign a world.
+
+### World Entry Announcement
+
+When the selected world opens, play this exact voice:
+
+"Welcome to your respective world, to reach your respective house."
+
+After the announcement:
+1. Start a 12-second countdown.
+2. Display the countdown clearly.
+3. Allow the player to move towards the respective house.
+4. Display LEVEL COMPLETE.
+5. Unlock the next level when all completion conditions are satisfied.
+
+---
+
+# PART 14: LEVEL REWARDS AND INVENTORY
+
+Every level unlock should provide the following rewards.
+
+### Level 1 → Level 2
+Unlock:
+- One ordinary/basic clothing item.
+
+### Level 2 → Level 3
+Unlock:
+- Better clothing.
+- Slippers.
+
+### Level 3 → Level 4
+Unlock:
+- Better clothing.
+- Cap.
+
+### Level 4 → Level 5
+Unlock:
+- Shoes.
+- A better outfit.
+
+### Level 5 → Level 6
+Unlock:
+- Bicycle.
+- GARNET rank.
+- GARNET rank tag.
+- Special GARNET outfit.
+
+Create separate male and female GARNET outfits.
+
+When the player unlocks GARNET, play this exact announcement:
+
+**"YOU ARE NOW GARNET"**
+
+Use a cinematic divine echoing voice and a special rank-unlock animation.
+
+### Level 6 → Level 7
+Unlock:
+- Attractive clothing.
+- One MAGNET item.
+
+The magnet must be saved in the inventory and have a useful purpose in a future mission or gameplay feature.
+
+### Level 7 → Level 8
+Unlock:
+- New clothing.
+- Coat.
+
+### Level 8 → Level 9
+Unlock:
+- New clothing.
+- ENERGY PACK.
+
+Energy Pack:
+- Temporarily increases movement speed.
+- Displays remaining duration.
+- Automatically expires after its duration.
+- Must be stored in inventory and usable when permitted.
+
+### Level 9 → Level 10
+Unlock:
+- AMETHY rank.
+- AMETHY rank tag.
+- Special AMETHY outfit.
+
+Create separate male and female AMETHY outfits.
+
+When unlocked, play this exact announcement:
+
+**"NOW YOU ARE AN AMETHY"**
+
+Use a cinematic divine echoing voice with purple gemstone-style effects.
+
+Preserve the exact rank spelling: AMETHY.
+
+---
+
+# PART 15: BICYCLE SYSTEM
+
+Unlock the bicycle at the Level 5 → Level 6 reward.
+
+Features:
+- Enter bicycle.
+- Exit bicycle.
+- Pedal and accelerate.
+- Brake.
+- Turn left and right.
+- Bicycle movement animation.
+- Bicycle sound effects.
+- Third-person camera.
+- Suitable movement speed.
+
+The bicycle should make travelling through the game world faster than walking.
+
+Save bicycle ownership and unlock status.
+
+---
+
+# PART 16: CAR SYSTEM
+
+Create a functional car system.
+
+### Car Unlock Condition
+
+When the player's Violet Wallet balance reaches ₹50, unlock:
+
+**MARUTI SUZUKI S-PRESSO**
+
+The car should already be visible and parked in front of the respective owner's house from the beginning of the game.
+
+Before unlocking:
+- Display the car in a locked state.
+- Show the unlock requirement.
+- Do not allow the player to drive it.
+
+After reaching ₹50:
+- Unlock the car.
+- Allow the owner to enter and drive it.
+
+Every team member should have their own car parked in front of their respective house, with the same unlock rules applied to their own wallet.
+
+### Car Controls
+- Enter.
+- Exit.
+- Steering.
+- Accelerator.
+- Brake.
+- Reverse.
+- Horn.
+- Speedometer.
+- Engine sound.
+- Third-person camera.
+- First-person camera if supported.
+- Parking system.
+
+Create realistic vehicle movement and collision handling.
+
+Use the actual Maruti Suzuki S-Presso name only if the game has the necessary rights. Otherwise, use a clearly fictional, visually similar compact car.
+
+---
+
+# PART 17: PRO FEATURES STORE
+
+Create a separate menu named:
+
+**PRO FEATURES**
+
+Show all items with their prices in Indian Rupees.
+
+All purchases must use a secure payment provider and must be confirmed before unlocking anything.
+
+### PRO FEATURE 1 – ₹100
+**EMOJI CHARACTER**
+
+Unlock:
+- Animated emoji character.
+- Hello gesture.
+- Waving hand.
+- Greetings.
+- Thank-you gesture.
+- Happy expression.
+- Celebration gesture.
+
+### PRO FEATURE 2 – ₹199
+**INSTANT FACE CHANGE**
+
+Unlock:
+- 2–3 selectable face options.
+- Instant face switching.
+- Preview before selection.
+
+### PRO FEATURE 3 – ₹299
+**DOG CHARACTER**
+
+Unlock a playable dog character or companion.
+
+Features:
+- Walk.
+- Run.
+- Idle animation.
+- Bark sound.
+- Follow player.
+- Basic interactions.
+
+### PRO FEATURE 4 – ₹250
+**INSTANT CLOTH CHANGE**
+
+Unlock four instant clothing options.
+
+Allow the player to switch between the four outfits quickly.
+
+### PRO FEATURE 5 – ₹499
+**VOICE PACK**
+
+Provide optional in-game voice packs.
+
+- Male player can select a feminine-sounding game voice.
+- Female player can select a masculine-sounding game voice.
+
+This feature must only change the selected in-game character voice output. It must not change the player's identity or secretly alter their microphone voice.
+
+Include:
+- Voice preview.
+- Voice selection.
+- Volume control.
+- Reset option.
+
+### PRO FEATURE 6 – ₹567
+**COMBINATION BUNDLE**
+
+Unlock:
+- Clothes change.
+- Face change.
+- Voice change.
+
+Do not charge players twice for a feature already included in this bundle.
+
+### PRO FEATURE 7 – ₹968
+**HORSE**
+
+Unlock a horse that the player can ride.
+
+Features:
+- Mount.
+- Dismount.
+- Walk.
+- Run.
+- Gallop.
+- Horse sounds.
+- Riding animation.
+- Camera adjustment.
+
+Special restriction:
+- Horse can only be used before the match starts.
+- Allow use during the pre-match period, up to 2 minutes.
+- Once the match begins, automatically disable horse use.
+
+### PRO FEATURE 8 – ₹2060
+**INVISIBLE MOVEMENT**
+
+Unlock a temporary invisible movement feature.
+
+Rules:
+- Available only before the match starts.
+- Maximum duration: 2 minutes.
+- The character becomes visually invisible during the permitted period.
+- Disable automatically when the match begins.
+- Do not allow movement through restricted areas or unfair gameplay exploits.
+
+### Store Requirements
+- Display item name and price.
+- Display item description.
+- Preview the feature.
+- Add purchase confirmation.
+- Show purchase history.
+- Save ownership permanently.
+- Restore eligible purchases.
+- Never show a successful purchase before payment confirmation.
+
+---
+
+# PART 18: INVENTORY SYSTEM
+
+Create a complete inventory screen.
+
+Store all unlocked items:
+
+- Clothing.
+- Shoes.
+- Slippers.
+- Caps.
+- Coats.
+- GARNET tag.
+- AMETHY tag.
+- Magnet.
+- Energy Pack.
+- Emoji animations.
+- Face options.
+- Voice packs.
+- Bicycle.
+- Car.
+- Horse.
+- Dog character.
+
+Features:
+- View items.
+- Equip items.
+- Unequip items.
+- Preview clothing.
+- Change character appearance.
+- Display locked and unlocked items.
+- Save inventory automatically.
+
+The inventory must remain saved after logout and login.
+
+---
+
+# PART 19: MOBILE GAME CONTROLS
+
+Optimize the complete game for Android mobile devices.
+
+### Walking Controls
+- Virtual joystick on the left.
+- Camera rotation on the right.
+- Jump button.
+- Run button.
+- Interact button.
+- Mission button.
+- Map button.
+- Inventory button.
+
+### Vehicle Controls
+When the player enters a car or bicycle, display suitable controls.
+
+### Horse Controls
+Display mount, dismount and movement controls when horse use is permitted.
+
+### UI Requirements
+- Responsive mobile interface.
+- Easy-to-understand icons.
+- Proper spacing.
+- Smooth animations.
+- Customizable control layout.
+- Suitable screen scaling for different Android devices.
+
+---
+
+# PART 20: SETTINGS MENU
+
+Create a complete settings menu.
+
+Include:
+1. Graphics quality.
+2. Sound volume.
+3. Music volume.
+4. Voice chat volume.
+5. Microphone settings.
+6. Camera sensitivity.
+7. Control sensitivity.
+8. Language selection.
+9. FPS settings.
+10. Privacy settings.
+11. Account settings.
+12. Logout.
+
+Save settings automatically.
+
+---
+
+# PART 21: MULTIPLAYER AND DATABASE
+
+Build a secure backend system.
+
+Store the following information:
+
+- User account.
+- Username.
+- Secure password hash.
+- Selected character.
+- Player level.
+- Karma score.
+- Violet Wallet balance.
+- Mission progress.
+- Completed missions.
+- Inventory.
+- Rewards.
+- Ranks.
+- Friends.
+- Friend requests.
+- Team membership.
+- Online status.
+- Vehicle ownership.
+- Pro purchases.
+- Game settings.
+
+### Multiplayer Requirements
+- Synchronize player movement.
+- Synchronize team members.
+- Synchronize mission progress.
+- Synchronize mission rewards.
+- Synchronize vehicle usage.
+- Support player reconnection.
+- Save progress automatically.
+
+### Security Requirements
+- Never store passwords in plain text.
+- Validate rewards on the server.
+- Prevent duplicate rewards.
+- Prevent unauthorized wallet changes.
+- Validate purchases through the payment provider.
+- Protect private messages and player information.
+- Add block and report features.
+- Apply suitable privacy and safety controls to voice and text communication.
+
+Do not trust important game progress or purchase information sent directly by the mobile client.
+
+---
+
+# PART 22: GAME DEVELOPMENT PHASES
+
+Develop the complete game in the following order.
+
+**PHASE 1 – FOUNDATION**
+- Create the game project.
+- Create the main menu.
+- Build profile creation.
+- Build login.
+- Build asset loading screen.
+
+**PHASE 2 – CHARACTER SYSTEM**
+- Create all 10 families.
+- Add male and female character selection.
+- Save selected characters.
+
+**PHASE 3 – TEAM SYSTEM**
+- Build EXPLORE YOUR MEMBER.
+- Build player discovery.
+- Build team requests.
+- Build four-member team formation.
+- Build AUTO MATCH.
+
+**PHASE 4 – FRIEND SYSTEM**
+- Build friend requests.
+- Build online friends list.
+- Build messaging and invitations.
+- Add block and report.
+
+**PHASE 5 – VOICE CHAT**
+- Add microphone.
+- Add speaker.
+- Add push-to-talk.
+- Add team voice communication.
+
+**PHASE 6 – 3D WORLD**
+- Create village.
+- Create houses.
+- Create roads.
+- Create NPCs.
+- Add 360-degree camera.
+- Add environmental audio.
+
+**PHASE 7 – FIRST MISSION**
+- Create the lost-child mission.
+- Add team interaction.
+- Add mother reunion.
+- Add mission completion.
+
+**PHASE 8 – KARMA SYSTEM**
+- Create BEST, BETTER and BAD choices.
+- Create Violet Wallet.
+- Implement wallet rewards.
+- Implement level progression.
+
+**PHASE 9 – 100 MISSIONS**
+- Create 10 levels.
+- Add 10 unique missions per level.
+- Add mission objectives and dialogues.
+- Test every decision.
+
+**PHASE 10 – THREE WORLDS**
+- Create Heaven World.
+- Create Middle World.
+- Create Hell World.
+- Add Karma-based world selection.
+- Add countdown and level completion.
+
+**PHASE 11 – REWARDS AND RANKS**
+- Add all clothing rewards.
+- Add GARNET rank.
+- Add AMETHY rank.
+- Add special outfits.
+- Add rank announcement effects.
+
+**PHASE 12 – VEHICLES**
+- Add bicycle.
+- Add Maruti Suzuki S-Presso or a properly licensed alternative.
+- Add vehicle controls and unlocking rules.
+
+**PHASE 13 – INVENTORY**
+- Build inventory.
+- Add equipment management.
+- Save unlocked items.
+
+**PHASE 14 – PRO FEATURES**
+- Add Emoji Character.
+- Add Instant Face Change.
+- Add Dog Character.
+- Add Instant Cloth Change.
+- Add Voice Pack.
+- Add Combination Bundle.
+- Add Horse.
+- Add Invisible Movement.
+
+**PHASE 15 – BACKEND AND MULTIPLAYER**
+- Connect database.
+- Connect multiplayer servers.
+- Add account security.
+- Add progress synchronization.
+- Add payment verification.
+
+**PHASE 16 – TESTING AND ANDROID OPTIMIZATION**
+- Test all screens.
+- Test all buttons.
+- Test every mission.
+- Test all reward conditions.
+- Test multiplayer.
+- Test voice chat.
+- Test vehicles.
+- Test purchases.
+- Fix errors.
+- Optimize performance.
+- Prepare the Android build.
+
+---
+
+# PART 23: STRICT DEVELOPMENT RULES
+
+Follow these rules throughout development:
+
+1. Build actual working gameplay, not just a visual demo.
+2. Do not skip any feature mentioned in this prompt.
+3. Do not replace requested features with unrelated features.
+4. Keep the game name exactly WORLD OF KARMA.
+5. Keep the Violet Wallet reward values exactly as specified.
+6. Keep the GARNET and AMETHY rank names exactly as specified.
+7. Create 100 genuinely unique missions.
+8. Save player progress permanently.
+9. Make every menu and button functional.
+10. Keep the interface attractive, realistic and easy to understand.
+11. Optimize the game for Android phones.
+12. Use modular and maintainable code.
+13. Do not break previously completed features when adding new ones.
+14. Do not use fake payment success, fake multiplayer or fake mission completion.
+15. Add suitable error handling and loading screens.
+16. Test each feature before marking it complete.
+17. Use placeholder assets only during development, and replace them with final assets before release.
+
+### IMPORTANT STEP-BY-STEP WORKFLOW
+
+Do not try to generate the entire game in one incomplete step.
+
+Start with PHASE 1.
+
+After completing each phase, provide a development report containing:
+
+- Phase completed.
+- Features successfully implemented.
+- Features that are working.
+- Errors found and fixed.
+- Remaining tasks.
+- Files or project modules created or updated.
+- Instructions for testing the completed phase.
+- The next phase to develop.
+
+Then continue to the next phase.
+
+If the project becomes too large for one response, continue from the last completed phase. Preserve all existing code and features. Never restart the entire project unnecessarily.
+
+If a technical feature cannot be implemented with the selected game engine or platform, explain the limitation and provide a practical implementation alternative instead of pretending that it works.
+
+## FINAL OBJECTIVE
+
+Deliver a complete, realistic, playable, multiplayer 3D Android game called:
+
+# WORLD OF KARMA
+
+The game must combine:
+- Real-life Karma missions.
+- Team-based multiplayer.
+- Friends and voice chat.
+- A realistic open-world environment.
+- Ten levels and 100 unique missions.
+- Three Karma-based worlds.
+- Violet Wallet.
+- Character progression and rewards.
+- GARNET and AMETHY ranks.
+- Bicycle and car systems.u
+- Inventory and customization.
+- Pro Features Store.
+
+**Begin with PHASE 1 now. Complete it, test it, report the results, and then proceed step by step until the entire game is developed.**
