@@ -167,12 +167,10 @@ private fun AuthenticatedGameHost(
     }
 
     val showFloatingControls = currentScreen in setOf(
-        GameScreen.WORLD_HUB,
         GameScreen.TEAM_EXPLORE,
         GameScreen.FRIENDS,
         GameScreen.VOICE_CHAT,
         GameScreen.READY_CHECK,
-        GameScreen.MISSION_GAME,
         GameScreen.ALL_MISSIONS,
         GameScreen.INVENTORY,
         GameScreen.PRO_STORE,

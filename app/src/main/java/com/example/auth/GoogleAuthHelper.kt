@@ -9,6 +9,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -109,14 +110,31 @@ fun onGoogleSignInClicked(
             } else {
                 onAuthError("Unexpected credential type returned")
             }
+        } catch (e: NoCredentialException) {
+            Log.w("Auth", "No Google account available for Sign-In: ${e.message}", e)
+            onAuthError("No Google account found on this device. Add a Google account in Settings and try again.")
         } catch (e: GetCredentialCancellationException) {
             Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val msg = e.message.orEmpty()
+            val looksLikeConfigError = listOf("28444", "developer", "sha", "certificate", "misconfig", "10:", "reauth")
+                .any { msg.contains(it, ignoreCase = true) }
+            if (looksLikeConfigError) {
+                onAuthError("Google Sign-In setup error (SHA-1 mismatch). Add this APK's keystore SHA-1 fingerprint in Firebase Console for com.aistudio.worldofkarma.xkqzm.")
+            } else {
+                onAuthCancelled()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Google Sign-In failed")
+            val msg = e.localizedMessage ?: e.message.orEmpty()
+            val looksLikeConfigError = listOf("28444", "developer", "sha", "certificate", "misconfig", "10:")
+                .any { msg.contains(it, ignoreCase = true) }
+            if (looksLikeConfigError) {
+                onAuthError("Google Sign-In setup error (SHA-1 mismatch). Add this APK's keystore SHA-1 fingerprint in Firebase Console for com.aistudio.worldofkarma.xkqzm.")
+            } else {
+                onAuthError(msg.ifBlank { "Google Sign-In failed" })
+            }
         }
     }
 }

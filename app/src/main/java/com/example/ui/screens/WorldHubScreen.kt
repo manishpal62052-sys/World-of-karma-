@@ -1,29 +1,34 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.ui.components.KarmaButton
-import com.example.ui.components.KarmaGlassCard
+import com.example.ui.components.AnimatedGameBackdrop
+import com.example.ui.components.LobbySquadPedestalSlot
 import com.example.ui.theme.*
 import com.example.viewmodel.GameScreen
 import com.example.viewmodel.GameViewModel
@@ -35,6 +40,7 @@ fun WorldHubScreen(viewModel: GameViewModel) {
     val rank by viewModel.rank.collectAsState()
     val wallet by viewModel.wallet.collectAsState()
     val level by viewModel.level.collectAsState()
+    val task by viewModel.task.collectAsState()
     val teamMembers by viewModel.teamMembers.collectAsState()
     val preMatchSecondsLeft by viewModel.preMatchSecondsLeft.collectAsState()
     val energyPackSecondsLeft by viewModel.energyPackSecondsLeft.collectAsState()
@@ -42,6 +48,7 @@ fun WorldHubScreen(viewModel: GameViewModel) {
     val inv by viewModel.inventory.collectAsState()
     val vehicleMode by viewModel.activeVehicleMode.collectAsState()
     val isInvisible by viewModel.isInvisibleActive.collectAsState()
+    val selectedGender by viewModel.selectedGender.collectAsState()
     val cloudSyncStatus by viewModel.cloudSyncStatus.collectAsState()
     val cloudOnlinePlayers by viewModel.cloudOnlinePlayers.collectAsState()
 
@@ -49,324 +56,505 @@ fun WorldHubScreen(viewModel: GameViewModel) {
     val preSec = preMatchSecondsLeft % 60
     val preMatchFormatted = String.format(Locale.US, "%02d:%02d", preMin, preSec)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .padding(bottom = 86.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        KarmaGlassCard(borderColor = KarmaViolet.copy(alpha = 0.45f)) {
-            Text(
-                text = "Welcome ${family.femaleName} & ${family.maleName} Family",
-                color = KarmaGold,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+    val hasHorse = inv.contains("Horse")
+    val hasInvisible = inv.contains("Invisible")
+    val canPreMatch = !matchStarted && preMatchSecondsLeft > 0
+    val playerAvatar = if (selectedGender == "Female") "👧" else "👦"
+    val rankColor = when (rank) {
+        "AMETHY" -> KarmaViolet
+        "GARNET" -> KarmaCrimson
+        else -> KarmaGold
+    }
 
-            // Live Cloud Sync, Online Players & Lobby Timers
+    val pulse = rememberInfiniteTransition(label = "lobby_start_glow")
+    val startGlow by pulse.animateFloat(
+        initialValue = 0.72f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "startGlow"
+    )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Full-screen animated living village lobby backdrop (Ken-Burns pan/zoom + birds + sunbeams + particles)
+        AnimatedGameBackdrop(
+            resId = R.drawable.img_village_lobby,
+            contentDescription = "Live animated World of Karma village lobby",
+            particleColor = KarmaGold,
+            showSunbeams = true,
+            showBirds = true,
+            overlayAlpha = 0.22f,
+            zoomBase = 1.14f,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Subtle dark lower edge for crisp bottom controls
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(210.dp)
+                .align(Alignment.BottomCenter)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, KarmaMidnight.copy(alpha = 0.88f))
+                    )
+                )
+        )
+
+        // TOP OVERLAY: Compact BGMI-style Lobby Header + Live Status Pills
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                StatusChip(
-                    text = "☁️ $cloudSyncStatus",
-                    color = if (cloudSyncStatus == "Cloud Synced") KarmaEmerald else KarmaGold,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusChip(
-                    text = "🌐 Online: ${cloudOnlinePlayers.size + 1}",
-                    color = KarmaSky,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusChip(
-                    text = if (!matchStarted && preMatchSecondsLeft > 0) "⏱️ $preMatchFormatted" else "Match ON",
-                    color = if (!matchStarted && preMatchSecondsLeft > 0) KarmaGold else KarmaTextMuted,
-                    modifier = Modifier.weight(0.9f)
-                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xCC120826),
+                    border = BorderStroke(1.2.dp, rankColor.copy(alpha = 0.8f)),
+                    modifier = Modifier.clickable { viewModel.navigate(GameScreen.INVENTORY) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(text = playerAvatar, fontSize = 18.sp)
+                        Column {
+                            Text(
+                                text = "${family.femaleName} & ${family.maleName}",
+                                color = Color.White,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "$rank  •  ☁️ $cloudSyncStatus",
+                                color = rankColor,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                // Voice announcement speaker button (top-right)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LobbyStatusBadge(
+                        text = "🌐 ${cloudOnlinePlayers.size + 1}",
+                        accent = KarmaSky
+                    )
+                    LobbyStatusBadge(
+                        text = if (canPreMatch) "⏱️ $preMatchFormatted" else "LIVE",
+                        accent = if (canPreMatch) KarmaGold else KarmaEmerald
+                    )
+                    Surface(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                val line = "Welcome to the world of karma, play your karma, sorry play your role safe because karma always returns back"
+                                viewModel.speak(line)
+                                viewModel.showBanner("🔊 $line")
+                            }
+                            .testTag("hub_voice_btn"),
+                        shape = CircleShape,
+                        color = Color(0xCC120826),
+                        border = BorderStroke(1.2.dp, KarmaGold.copy(alpha = 0.8f))
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(text = "🔊", fontSize = 18.sp)
+                        }
+                    }
+                }
             }
+
             if (energyPackSecondsLeft > 0) {
                 Spacer(modifier = Modifier.height(6.dp))
-                StatusChip(
+                LobbyStatusBadge(
                     text = "⚡ Energy Pack Active: ${energyPackSecondsLeft}s",
-                    color = KarmaEmerald,
-                    modifier = Modifier.fillMaxWidth()
+                    accent = KarmaEmerald
                 )
             }
+        }
 
-            Spacer(modifier = Modifier.height(10.dp))
+        // RIGHT-SIDE FLOATING GAME ICON DOCK (BGMI Lobby Style)
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 8.dp, bottom = 36.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            LobbySideIconButton(
+                emoji = "👥",
+                label = "TEAM",
+                accent = KarmaEmerald,
+                tag = "hub_team_btn",
+                onClick = { viewModel.navigate(GameScreen.TEAM_EXPLORE) }
+            )
+            LobbySideIconButton(
+                emoji = "👫",
+                label = "FRIENDS",
+                accent = KarmaViolet,
+                tag = "hub_friends_btn",
+                onClick = { viewModel.navigate(GameScreen.FRIENDS) }
+            )
+            LobbySideIconButton(
+                emoji = "🎤",
+                label = "MIC",
+                accent = KarmaSky,
+                tag = "hub_voice_chat_btn",
+                onClick = { viewModel.navigate(GameScreen.VOICE_CHAT) }
+            )
+            LobbySideIconButton(
+                emoji = "🎒",
+                label = "BAG",
+                accent = KarmaGold,
+                tag = "hub_inventory_btn",
+                onClick = { viewModel.navigate(GameScreen.INVENTORY) }
+            )
+            LobbySideIconButton(
+                emoji = "🛍️",
+                label = "SHOP",
+                accent = KarmaGold,
+                tag = "hub_store_btn",
+                onClick = { viewModel.navigate(GameScreen.PRO_STORE) }
+            )
+            LobbySideIconButton(
+                emoji = "⚙️",
+                label = "SET",
+                accent = Color.White,
+                tag = "hub_settings_btn",
+                onClick = { viewModel.navigate(GameScreen.SETTINGS) }
+            )
+        }
 
-            // Interactive Realistic Village Lobby Scene Card
-            Box(
+        // CENTER STAGE: 4 Standing BGMI-Style Squad Member Pedestals
+        Column(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(end = 56.dp, top = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Subtle courtyard tag
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xAA0C041A),
+                border = BorderStroke(1.dp, KarmaEmerald.copy(alpha = 0.6f)),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(205.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable { viewModel.navigate(GameScreen.VILLAGE_EXPLORATION) }
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_village_lobby),
-                    contentDescription = "Realistic Indian village lobby",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.25f),
-                                    Color.Black.copy(alpha = 0.15f),
-                                    Color.Black.copy(alpha = 0.78f)
-                                )
-                            )
-                        )
-                )
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(10.dp),
-                    shape = RoundedCornerShape(20.dp),
+                Text(
+                    text = "🏠 Village Courtyard • Tap to Roam Free 🕹️",
                     color = KarmaEmerald,
-                    shadowElevation = 4.dp
-                ) {
-                    Text(
-                        text = "🕹️ TAP TO EXPLORE 3D MAP",
-                        color = KarmaMidnight,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "🏠 Tumhara Ghar  •  👨 Papa | 👩 Mummy | 🧒 Tum",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = "🌳 Village  |  🛣️ Road  |  🏘️ Padosi Ghar",
-                        color = KarmaGold,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = "Squad (${teamMembers.size}/4): " + teamMembers.joinToString(", ") { it.name.substringBefore(" ") },
-                color = Color.White,
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                StatusChip(
-                    text = "Rank: $rank",
-                    color = if (rank == "AMETHY") KarmaViolet else if (rank == "GARNET") Color(0xFFFF6B6B) else KarmaTextMuted,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusChip(
-                    text = if (wallet >= 50.0) "Car: S-Presso ✅" else "Car: 🔒 ₹50",
-                    color = if (wallet >= 50.0) KarmaEmerald else KarmaTextMuted,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusChip(
-                    text = if (level >= 6) "Cycle: Ready ✅" else "Cycle: 🔒 Lvl 6",
-                    color = if (level >= 6) KarmaEmerald else KarmaTextMuted,
-                    modifier = Modifier.weight(1f)
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            HubActionRow(
-                leftText = "🔊 VOICE",
-                leftColor = Color.White,
-                leftContent = KarmaMidnight,
-                leftTag = "hub_voice_btn",
-                onLeft = {
-                    val line = "Welcome to the world of karma, play your karma, sorry play your role safe because karma always returns back"
-                    viewModel.speak(line)
-                    viewModel.showBanner("🔊 $line")
-                },
-                rightText = "👥 TEAM",
-                rightColor = KarmaEmerald,
-                rightContent = KarmaMidnight,
-                rightTag = "hub_team_btn",
-                onRight = { viewModel.navigate(GameScreen.TEAM_EXPLORE) }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                for (slotIdx in 0..3) {
+                    val member = teamMembers.getOrNull(slotIdx)
+                    val isLeader = slotIdx == 0
+                    val avatar = when {
+                        isLeader -> playerAvatar
+                        slotIdx == 1 -> "🧑"
+                        slotIdx == 2 -> "👩"
+                        else -> "👨"
+                    }
+                    LobbySquadPedestalSlot(
+                        name = member?.name ?: "Invite",
+                        role = member?.role ?: "Slot ${slotIdx + 1}",
+                        avatarEmoji = avatar,
+                        rank = if (isLeader) rank else "SQUAD",
+                        isLeader = isLeader,
+                        isOccupied = member != null,
+                        isReady = member?.isReady == true,
+                        isOnline = member?.isOnline == true,
+                        isMuted = member?.isMuted == true,
+                        isInvisible = isLeader && isInvisible,
+                        slotIndex = slotIdx,
+                        onClick = {
+                            if (isLeader) viewModel.navigate(GameScreen.INVENTORY)
+                            else viewModel.navigate(GameScreen.TEAM_EXPLORE)
+                        },
+                        modifier = Modifier.width(if (isLeader) 78.dp else 68.dp)
+                    )
+                }
+            }
 
-            HubActionRow(
-                leftText = "👫 FRIENDS",
-                leftColor = KarmaViolet,
-                leftContent = KarmaMidnight,
-                leftTag = "hub_friends_btn",
-                onLeft = { viewModel.navigate(GameScreen.FRIENDS) },
-                rightText = "🎤 VOICE CHAT",
-                rightColor = KarmaViolet,
-                rightContent = KarmaMidnight,
-                rightTag = "hub_voice_chat_btn",
-                onRight = { viewModel.navigate(GameScreen.VOICE_CHAT) }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            HubActionRow(
-                leftText = "🎒 INVENTORY",
-                leftColor = KarmaGold,
-                leftContent = KarmaMidnight,
-                leftTag = "hub_inventory_btn",
-                onLeft = { viewModel.navigate(GameScreen.INVENTORY) },
-                rightText = "🛍️ PRO STORE",
-                rightColor = KarmaGold,
-                rightContent = KarmaMidnight,
-                rightTag = "hub_store_btn",
-                onRight = { viewModel.navigate(GameScreen.PRO_STORE) }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            // Quick "Explore Your Member" / Ready pill right under the squad
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xCC120826),
+                border = BorderStroke(1.dp, KarmaGold.copy(alpha = 0.55f)),
+                modifier = Modifier
+                    .heightIn(min = 38.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable { viewModel.navigate(GameScreen.TEAM_EXPLORE) }
+            ) {
+                Text(
+                    text = "EXPLORE YOUR MEMBER (${teamMembers.size}/4)  •  AUTO MATCH ⚡",
+                    color = KarmaGold,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                )
+            }
+        }
 
-            HubActionRow(
-                leftText = "⚙️ SETTINGS",
-                leftColor = Color.White,
-                leftContent = KarmaMidnight,
-                leftTag = "hub_settings_btn",
-                onLeft = { viewModel.navigate(GameScreen.SETTINGS) },
-                rightText = "✅ READY",
-                rightColor = KarmaEmerald,
-                rightContent = KarmaMidnight,
-                rightTag = "hub_ready_btn",
-                onRight = { viewModel.navigate(GameScreen.READY_CHECK) }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            HubActionRow(
-                leftText = "🚗 CAR",
-                leftColor = KarmaSky,
-                leftContent = KarmaMidnight,
-                leftTag = "hub_car_btn",
-                onLeft = { viewModel.driveCar() },
-                rightText = "🚲 CYCLE",
-                rightColor = KarmaSky,
-                rightContent = KarmaMidnight,
-                rightTag = "hub_cycle_btn",
-                onRight = { viewModel.rideCycle() }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val hasHorse = inv.contains("Horse")
-            val hasInvisible = inv.contains("Invisible")
-            val canPreMatch = !matchStarted && preMatchSecondsLeft > 0
-            HubActionRow(
-                leftText = when {
-                    !hasHorse -> "🐎 HORSE (₹968)"
-                    !canPreMatch -> "🐎 LOBBY ONLY"
-                    vehicleMode == "HORSE" -> "🐎 RIDING ✅"
-                    else -> "🐎 MOUNT HORSE"
-                },
-                leftColor = if (vehicleMode == "HORSE" && canPreMatch) KarmaEmerald else if (hasHorse && canPreMatch) KarmaViolet else Color(0xFF33254D),
-                leftContent = if (hasHorse && canPreMatch) KarmaMidnight else Color.White,
-                leftTag = "hub_horse_btn",
-                onLeft = { viewModel.toggleHorse() },
-                rightText = when {
-                    !hasInvisible -> "👻 INVIS (₹2060)"
-                    !canPreMatch -> "👻 LOBBY ONLY"
-                    isInvisible -> "👻 INVISIBLE ON"
-                    else -> "👻 INVISIBLE"
-                },
-                rightColor = if (isInvisible && canPreMatch) KarmaEmerald else if (hasInvisible && canPreMatch) KarmaViolet else Color(0xFF33254D),
-                rightContent = if (hasInvisible && canPreMatch) KarmaMidnight else Color.White,
-                rightTag = "hub_invisible_btn",
-                onRight = { viewModel.toggleInvisible() }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            KarmaButton(
-                text = "📋 100 MISSIONS",
-                onClick = { viewModel.navigate(GameScreen.ALL_MISSIONS) },
-                outlined = true,
+        // BOTTOM GAME DOCK: START / READY button + Garage Strip (Car / Cycle / Horse / Invis) + 100 Missions
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Compact Garage Strip
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                testTag = "hub_missions_btn"
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                GaragePill(
+                    text = if (wallet >= 50.0) "🚗 S-Presso" else "🔒 ₹50",
+                    active = vehicleMode == "CAR",
+                    unlocked = wallet >= 50.0,
+                    tag = "hub_car_btn",
+                    onClick = { viewModel.driveCar() },
+                    modifier = Modifier.weight(1f)
+                )
+                GaragePill(
+                    text = if (level >= 6) "🚲 Cycle" else "🔒 Lvl 6",
+                    active = vehicleMode == "CYCLE",
+                    unlocked = level >= 6,
+                    tag = "hub_cycle_btn",
+                    onClick = { viewModel.rideCycle() },
+                    modifier = Modifier.weight(1f)
+                )
+                GaragePill(
+                    text = if (hasHorse && canPreMatch) "🐎 Horse" else "🐎 ₹968",
+                    active = vehicleMode == "HORSE" && canPreMatch,
+                    unlocked = hasHorse && canPreMatch,
+                    tag = "hub_horse_btn",
+                    onClick = { viewModel.toggleHorse() },
+                    modifier = Modifier.weight(1f)
+                )
+                GaragePill(
+                    text = if (hasInvisible && canPreMatch) (if (isInvisible) "👻 ON" else "👻 Invis") else "👻 ₹2060",
+                    active = isInvisible && canPreMatch,
+                    unlocked = hasInvisible && canPreMatch,
+                    tag = "hub_invisible_btn",
+                    onClick = { viewModel.toggleInvisible() },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // BGMI-style Bottom Launch Bar: Big START / READY button + 100 MISSIONS + ROAM
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Big Golden/Emerald START MATCH button
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = KarmaGold.copy(alpha = startGlow),
+                    shadowElevation = 10.dp,
+                    border = BorderStroke(2.dp, Color.White.copy(alpha = 0.7f)),
+                    modifier = Modifier
+                        .weight(1.4f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { viewModel.navigate(GameScreen.READY_CHECK) }
+                        .testTag("hub_ready_btn")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "▶  READY TO ENTER",
+                            color = KarmaMidnight,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.6.sp
+                        )
+                        Text(
+                            text = "LEVEL $level  •  MISSION $task/10  •  SQUAD",
+                            color = Color(0xFF2B1B00),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                }
+
+                // Quick 100 Missions selector
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xDD170B2F),
+                    border = BorderStroke(1.5.dp, KarmaViolet.copy(alpha = 0.8f)),
+                    modifier = Modifier
+                        .weight(0.85f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { viewModel.navigate(GameScreen.ALL_MISSIONS) }
+                        .testTag("hub_missions_btn")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(text = "📋 100", color = KarmaViolet, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                        Text(text = "MISSIONS", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                // Free-Roam Map button
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xDD0B2E22),
+                    border = BorderStroke(1.5.dp, KarmaEmerald.copy(alpha = 0.9f)),
+                    modifier = Modifier
+                        .weight(0.8f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { viewModel.navigate(GameScreen.VILLAGE_EXPLORATION) }
+                        .testTag("hub_explore_map_btn")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(text = "🕹️ MAP", color = KarmaEmerald, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                        Text(text = "PLAY", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LobbySideIconButton(
+    emoji: String,
+    label: String,
+    accent: Color,
+    tag: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .size(width = 50.dp, height = 50.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .testTag(tag),
+        shape = RoundedCornerShape(12.dp),
+        color = Color(0xC6120826),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.7f)),
+        shadowElevation = 4.dp
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(text = emoji, fontSize = 16.sp)
+            Text(
+                text = label,
+                color = accent,
+                fontSize = 8.sp,
+                fontWeight = FontWeight.Black,
+                maxLines = 1
             )
         }
     }
 }
 
 @Composable
-private fun HubActionRow(
-    leftText: String,
-    leftColor: Color,
-    leftContent: Color,
-    leftTag: String,
-    onLeft: () -> Unit,
-    rightText: String,
-    rightColor: Color,
-    rightContent: Color,
-    rightTag: String,
-    onRight: () -> Unit
+private fun GaragePill(
+    text: String,
+    active: Boolean,
+    unlocked: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    Surface(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .testTag(tag),
+        shape = RoundedCornerShape(12.dp),
+        color = when {
+            active -> KarmaEmerald
+            unlocked -> Color(0xCC12283B)
+            else -> Color(0xBB160B29)
+        },
+        border = BorderStroke(
+            width = 1.dp,
+            color = when {
+                active -> Color.White
+                unlocked -> KarmaSky.copy(alpha = 0.7f)
+                else -> KarmaCardBorder
+            }
+        )
     ) {
-        KarmaButton(
-            text = leftText,
-            onClick = onLeft,
-            containerColor = leftColor,
-            contentColor = leftContent,
-            modifier = Modifier.weight(1f),
-            testTag = leftTag
-        )
-        KarmaButton(
-            text = rightText,
-            onClick = onRight,
-            containerColor = rightColor,
-            contentColor = rightContent,
-            modifier = Modifier.weight(1f),
-            testTag = rightTag
-        )
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
+            Text(
+                text = text,
+                color = if (active) KarmaMidnight else Color.White,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
 @Composable
-private fun StatusChip(
+private fun LobbyStatusBadge(
     text: String,
-    color: Color,
-    modifier: Modifier = Modifier
+    accent: Color
 ) {
     Surface(
-        modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = Color(0xFF120826),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.45f))
+        color = Color(0xCC120826),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.7f)),
+        modifier = Modifier.heightIn(min = 36.dp)
     ) {
-        Text(
-            text = text,
-            color = color,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-        )
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Text(
+                text = text,
+                color = accent,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1
+            )
+        }
     }
 }

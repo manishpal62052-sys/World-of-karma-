@@ -163,13 +163,23 @@ fun GoogleAuthWelcomeScreen(
                 }
 
                 if (errorMsg != null) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = errorMsg.orEmpty(),
-                        color = KarmaCrimson,
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Surface(
+                        color = KarmaCrimson.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, KarmaCrimson.copy(alpha = 0.6f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = errorMsg.orEmpty(),
+                            color = Color(0xFFFFB4B4),
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .testTag("google_sign_in_error_text")
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))

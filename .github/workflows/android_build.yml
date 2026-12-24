@@ -18,10 +18,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Generate debug.keystore
+      - name: Configure debug.keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          echo "=== CI debug.keystore SHA-1 (add to Firebase Console for Google Sign-In) ==="
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
+            echo "Loaded persistent debug.keystore from DEBUG_KEYSTORE_BASE64 secret."
+          else
+            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "::warning::No DEBUG_KEYSTORE_BASE64 secret set. A temporary debug.keystore was generated — Google Sign-In will fail until you add the SHA1/SHA256 below to Firebase Console (project gen-lang-client-0599338331, app com.aistudio.worldofkarma.xkqzm)."
+          fi
+          echo "=== APK debug.keystore SHA-1 / SHA-256 ==="
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:" || true
 
       - name: Configure google-services.json

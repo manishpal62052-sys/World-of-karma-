@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,23 +16,67 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.GameData
+import com.example.ui.components.AnimatedGameBackdrop
+import com.example.ui.components.AnimatedHouseRunTrack
+import com.example.ui.components.CoinBurstOverlay
 import com.example.ui.components.KarmaButton
 import com.example.ui.components.KarmaGlassCard
+import com.example.ui.components.LiveMissionMiniArena
 import com.example.ui.theme.*
 import com.example.viewmodel.GameScreen
 import com.example.viewmodel.GameViewModel
 import kotlinx.coroutines.delay
 import java.util.Locale
+
+private data class MissionSceneMeta(
+    val npcEmoji: String,
+    val npcLabel: String,
+    val dialogue: String,
+    val objective: String
+)
+
+private fun resolveMissionSceneMeta(
+    level: Int,
+    task: Int,
+    missionText: String,
+    lostChildStep: Int
+): MissionSceneMeta {
+    val lower = missionText.lowercase(Locale.US)
+    if (level == 1 && task == 1) {
+        return when (lostChildStep) {
+            0 -> MissionSceneMeta("😭", "Lost Boy", "Mummy kahan hain?", "Approach crying boy")
+            1 -> MissionSceneMeta("👦", "Child", "Mujhe ghar jana hai!", "Comfort the child")
+            2 -> MissionSceneMeta("🎡", "Village Fair", "Mela aa gaya!", "Take boy to Fair")
+            3 -> MissionSceneMeta("👩", "Mother", "Mera beta mil gaya!", "Reunite with mother")
+            else -> MissionSceneMeta("🙏", "Mother", "Thank you so much!", "Choose your Karma")
+        }
+    }
+    return when {
+        listOf("dog", "kutte", "kutta", "janwar", "gaay", "pakshi", "chidiya").any { it in lower } ->
+            MissionSceneMeta("🐾", "Animal", "Madad chahiye!", "Reach & help safely")
+        listOf("budhi", "dadi", "buzurg", "andhe", "bimar").any { it in lower } ->
+            MissionSceneMeta("👵", "Elder", "Beta, sahara doge?", "Walk to elder")
+        listOf("purse", "bag", "phone", "aadhar", "cycle", "paise").any { it in lower } ->
+            MissionSceneMeta("👜", "Lost Item", "Ye kisi ka gir gaya!", "Inspect & return")
+        listOf("ped", "safai", "kachra", "park", "nadi", "plastic", "mandir", "clean").any { it in lower } ->
+            MissionSceneMeta("🌱", "Clean Spot", "Gaon saaf rakho!", "Reach spot")
+        listOf("pani", "nal", "pyau", "tanki", "kuwe", "pump", "flood", "baadh").any { it in lower } ->
+            MissionSceneMeta("💧", "Water Spot", "Paani bachana hai!", "Check & act")
+        listOf("aag", "taar", "chori", "cheating", "alert").any { it in lower } ->
+            MissionSceneMeta("🚨", "Alert!", "Bado ko turant batao!", "Reach safely")
+        listOf("padhai", "homework", "school", "tuition", "library", "notes", "kitab").any { it in lower } ->
+            MissionSceneMeta("📚", "Student", "Help karoge dost?", "Approach student")
+        else -> MissionSceneMeta("🧍", "Villager", "Ek accha kaam karo!", "Reach villager")
+    }
+}
 
 @Composable
 fun MissionGameScreen(viewModel: GameViewModel) {
@@ -43,11 +86,22 @@ fun MissionGameScreen(viewModel: GameViewModel) {
     val rewardedMissions by viewModel.rewardedMissions.collectAsState()
     val lostChildStep by viewModel.lostChildStep.collectAsState()
     val betterPending by viewModel.betterPending.collectAsState()
+    val selectedGender by viewModel.selectedGender.collectAsState()
 
     val missionKey = "L${level}_M${task}"
     val isAlreadyRewarded = rewardedMissions.contains(missionKey)
     val missionText = GameData.missionText(level, task)
     val totalMissionNum = (level - 1) * 10 + task
+    val playerEmoji = if (selectedGender == "Female") "👧" else "👦"
+
+    var isApproached by remember(level, task) { mutableStateOf(false) }
+    var burstToken by remember { mutableStateOf(0) }
+    var burstText by remember { mutableStateOf("") }
+    var burstPositive by remember { mutableStateOf(true) }
+
+    val sceneMeta = remember(level, task, missionText, lostChildStep) {
+        resolveMissionSceneMeta(level, task, missionText, lostChildStep)
+    }
 
     // Subtle Violet Wallet glow pulse on positive karma reward
     var pulseWallet by remember { mutableStateOf(false) }
@@ -61,7 +115,7 @@ fun MissionGameScreen(viewModel: GameViewModel) {
         previousWallet = wallet
     }
     val walletBorderColor by animateColorAsState(
-        targetValue = if (pulseWallet) KarmaEmerald else KarmaGold.copy(alpha = 0.5f),
+        targetValue = if (pulseWallet) KarmaEmerald else KarmaGold.copy(alpha = 0.55f),
         label = "walletPulse"
     )
 
@@ -72,215 +126,235 @@ fun MissionGameScreen(viewModel: GameViewModel) {
         else -> R.drawable.img_village_lobby
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .padding(bottom = 86.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        KarmaGlassCard(borderColor = walletBorderColor) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Subtle animated atmospheric background behind the mission HUD
+        AnimatedGameBackdrop(
+            resId = sceneResId,
+            contentDescription = "Mission background atmosphere",
+            particleColor = KarmaGold,
+            showSunbeams = false,
+            showBirds = false,
+            overlayAlpha = 0.66f,
+            zoomBase = 1.15f,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Compact Top Mission HUD
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF120826),
-                    border = BorderStroke(1.dp, KarmaGold.copy(alpha = 0.5f))
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xDD120826),
+                    border = BorderStroke(1.dp, walletBorderColor)
                 ) {
                     Text(
-                        text = "LEVEL $level  |  MISSION $task/10",
+                        text = "LVL $level  •  TASK $task/10  •  #$totalMissionNum/100",
                         color = KarmaGold,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
                 if (isAlreadyRewarded) {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = Color(0xFF0E3A28),
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xDD0E3A28),
                         border = BorderStroke(1.dp, KarmaEmerald)
                     ) {
                         Text(
-                            text = "ALREADY REWARDED ✅",
+                            text = "REWARDED ✅",
                             color = KarmaEmerald,
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                        )
+                    }
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xDD120826),
+                        border = BorderStroke(1.dp, KarmaViolet.copy(alpha = 0.6f))
+                    ) {
+                        Text(
+                            text = "₹${String.format(Locale.US, "%.2f", wallet)}",
+                            color = KarmaViolet,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = missionText,
-                color = Color.White,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center
+            // Playable Live Mission Arena with Joystick, NPC Beacon, Dialogue & Footsteps!
+            LiveMissionMiniArena(
+                sceneResId = sceneResId,
+                playerEmoji = playerEmoji,
+                npcEmoji = sceneMeta.npcEmoji,
+                npcLabel = sceneMeta.npcLabel,
+                objectiveText = sceneMeta.objective,
+                dialogueBubble = sceneMeta.dialogue,
+                isApproached = isApproached,
+                onReachedTarget = {
+                    isApproached = true
+                    viewModel.playFootstep()
+                },
+                onFootstep = { viewModel.playFootstep() }
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Cinematic mission scene banner
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(170.dp)
-                    .clip(RoundedCornerShape(14.dp))
-            ) {
-                Image(
-                    painter = painterResource(id = sceneResId),
-                    contentDescription = "Mission $task scene",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))
-                            )
-                        )
-                )
+            KarmaGlassCard(borderColor = walletBorderColor) {
                 Text(
-                    text = if (level == 1 && task == 1) "😭👦 ➡️ 🎡 Mela" else "🎯 Mission $task • ${GameData.levelThemes[level] ?: "Karma"}",
+                    text = missionText,
                     color = Color.White,
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(12.dp)
+                    textAlign = TextAlign.Center
                 )
-            }
 
-            // Interactive Step-by-Step Lost Child Sequence for Level 1, Mission 1
-            if (level == 1 && task == 1) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF1A1030),
-                    border = BorderStroke(1.5.dp, KarmaViolet.copy(alpha = 0.7f))
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = "🎡 Lost Child Story (${lostChildStep + 1}/${GameData.lostChildSteps.size})",
-                            color = KarmaGold,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = GameData.lostChildSteps[lostChildStep.coerceIn(0, GameData.lostChildSteps.lastIndex)],
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        if (lostChildStep < GameData.lostChildSteps.lastIndex) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            KarmaButton(
-                                text = "NEXT STORY STEP ➡️",
-                                onClick = { viewModel.advanceLostChildStep() },
-                                containerColor = KarmaViolet,
-                                contentColor = KarmaMidnight,
-                                modifier = Modifier.fillMaxWidth(),
-                                testTag = "lost_child_next_step_btn"
+                // Interactive Step-by-Step Lost Child Sequence for Level 1, Mission 1
+                if (level == 1 && task == 1) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFF1A1030),
+                        border = BorderStroke(1.5.dp, KarmaViolet.copy(alpha = 0.7f))
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            Text(
+                                text = "🎡 Lost Child Story (${lostChildStep + 1}/${GameData.lostChildSteps.size})",
+                                color = KarmaGold,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.ExtraBold
                             )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = GameData.lostChildSteps[lostChildStep.coerceIn(0, GameData.lostChildSteps.lastIndex)],
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (lostChildStep < GameData.lostChildSteps.lastIndex) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                KarmaButton(
+                                    text = "NEXT STORY STEP ➡️",
+                                    onClick = { viewModel.advanceLostChildStep() },
+                                    containerColor = KarmaViolet,
+                                    contentColor = KarmaMidnight,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    testTag = "lost_child_next_step_btn"
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            // Mission description & Karma guide box
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = Color.Black.copy(alpha = 0.4f),
-                border = BorderStroke(1.dp, KarmaCardBorder)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text(
-                        text = "Karma Rules (No duplicate rewards):",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                // Mission decision hint & progress
+                Text(
+                    text = if (isApproached) {
+                        "✅ NPC ke paas pahunch gaye! Ab apna Karma chuno • BETTER Pending: $betterPending/2"
+                    } else {
+                        "🕹️ Joystick se NPC ke paas jao (ya seedha apna Karma choose karo) • BETTER: $betterPending/2"
+                    },
+                    color = if (isApproached) KarmaEmerald else KarmaTextMuted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                KarmaButton(
+                    text = if (isAlreadyRewarded) "✅ BEST (Rewarded)" else "✅ BEST (+₹1.00 • Level +1)",
+                    onClick = {
+                        burstPositive = true
+                        burstText = if (isAlreadyRewarded) "✅ Already Rewarded" else "🪙 +₹1.00 BEST KARMA!"
+                        burstToken++
+                        viewModel.doKarma("BEST")
+                    },
+                    containerColor = KarmaEmerald,
+                    contentColor = KarmaMidnight,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "karma_best_btn"
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                KarmaButton(
+                    text = if (isAlreadyRewarded) "👍 BETTER (Rewarded)" else "👍 BETTER (+₹0.50 • 2x = Level +1)",
+                    onClick = {
+                        burstPositive = true
+                        burstText = if (isAlreadyRewarded) "👍 Already Rewarded" else "🪙 +₹0.50 BETTER!"
+                        burstToken++
+                        viewModel.doKarma("BETTER")
+                    },
+                    containerColor = KarmaGold,
+                    contentColor = KarmaMidnight,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "karma_better_btn"
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                KarmaButton(
+                    text = "❌ BAD (+₹0) TRY AGAIN",
+                    onClick = {
+                        burstPositive = false
+                        burstText = "❌ BAD KARMA — TRY AGAIN"
+                        burstToken++
+                        viewModel.doKarma("BAD")
+                    },
+                    containerColor = KarmaCrimson,
+                    contentColor = Color.White,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "karma_bad_btn"
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    KarmaButton(
+                        text = "⬅️ BACK",
+                        onClick = { viewModel.prevMission() },
+                        outlined = true,
+                        modifier = Modifier.weight(1f),
+                        testTag = "mission_back_btn"
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text("BEST: Sabse helpful (+₹1.00)", color = KarmaEmerald, fontSize = 12.sp)
-                    Text("BETTER: Positive (+₹0.50 | 2x = Level +1 • Pending: $betterPending/2)", color = KarmaGold, fontSize = 12.sp)
-                    Text("BAD: Galat - Same mission repeat (+₹0)", color = KarmaCrimson, fontSize = 12.sp)
+                    KarmaButton(
+                        text = if (task < 10) "PROCEED ➡️" else "FINISH LEVEL ➡️",
+                        onClick = { viewModel.nextMission() },
+                        containerColor = Color.White,
+                        contentColor = KarmaMidnight,
+                        modifier = Modifier.weight(1f),
+                        testTag = "mission_proceed_btn"
+                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Progress $task/10  |  Total $totalMissionNum/100  |  Violet ₹${String.format(Locale.US, "%.2f", wallet)}",
-                color = if (pulseWallet) KarmaEmerald else KarmaTextMuted,
-                fontSize = 12.sp,
-                fontWeight = if (pulseWallet) FontWeight.Bold else FontWeight.Normal,
-                textAlign = TextAlign.Center
-            )
-
             Spacer(modifier = Modifier.height(12.dp))
-
-            KarmaButton(
-                text = if (isAlreadyRewarded) "✅ BEST (Rewarded)" else "✅ BEST (+₹1)",
-                onClick = { viewModel.doKarma("BEST") },
-                containerColor = KarmaEmerald,
-                contentColor = KarmaMidnight,
-                modifier = Modifier.fillMaxWidth(),
-                testTag = "karma_best_btn"
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            KarmaButton(
-                text = if (isAlreadyRewarded) "👍 BETTER (Rewarded)" else "👍 BETTER (+₹0.50)",
-                onClick = { viewModel.doKarma("BETTER") },
-                containerColor = KarmaGold,
-                contentColor = KarmaMidnight,
-                modifier = Modifier.fillMaxWidth(),
-                testTag = "karma_better_btn"
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            KarmaButton(
-                text = "❌ BAD (+₹0) TRY AGAIN",
-                onClick = { viewModel.doKarma("BAD") },
-                containerColor = KarmaCrimson,
-                contentColor = Color.White,
-                modifier = Modifier.fillMaxWidth(),
-                testTag = "karma_bad_btn"
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                KarmaButton(
-                    text = "⬅️ BACK",
-                    onClick = { viewModel.prevMission() },
-                    outlined = true,
-                    modifier = Modifier.weight(1f),
-                    testTag = "mission_back_btn"
-                )
-                KarmaButton(
-                    text = if (task < 10) "PROCEED ➡️" else "FINISH LEVEL ➡️",
-                    onClick = { viewModel.nextMission() },
-                    containerColor = Color.White,
-                    contentColor = KarmaMidnight,
-                    modifier = Modifier.weight(1f),
-                    testTag = "mission_proceed_btn"
-                )
-            }
         }
+
+        // Celebratory rising coin burst popup
+        CoinBurstOverlay(
+            burstToken = burstToken,
+            amountText = burstText,
+            isPositive = burstPositive,
+            modifier = Modifier.align(Alignment.Center)
+        )
     }
 }
 
@@ -288,6 +362,7 @@ fun MissionGameScreen(viewModel: GameViewModel) {
 fun WorldEndingResultScreen(viewModel: GameViewModel) {
     val ending by viewModel.worldEnding.collectAsState()
     val timer by viewModel.endTimer.collectAsState()
+    val selectedGender by viewModel.selectedGender.collectAsState()
     var walkProgress by remember { mutableStateOf(0f) }
     val reachedHouse = walkProgress >= 0.95f
 
@@ -302,25 +377,32 @@ fun WorldEndingResultScreen(viewModel: GameViewModel) {
         "MIDDLE" -> KarmaEmerald
         else -> KarmaGold
     }
+    val houseEmoji = when (info.type) {
+        "HELL" -> "🏰"
+        "MIDDLE" -> "🏠"
+        else -> "🏛️"
+    }
+    val playerEmoji = if (selectedGender == "Female") "👧" else "👦"
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(id = bgResId),
+        // Living animated Heaven / Middle / Hell world backdrop with drifting particles & motion
+        AnimatedGameBackdrop(
+            resId = bgResId,
             contentDescription = info.title,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.58f))
+            particleColor = accent,
+            showSunbeams = info.type != "HELL",
+            showBirds = info.type == "HEAVEN",
+            overlayAlpha = 0.42f,
+            zoomBase = 1.15f,
+            modifier = Modifier.fillMaxSize()
         )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(18.dp),
+                .padding(18.dp)
+                .navigationBarsPadding(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -362,21 +444,23 @@ fun WorldEndingResultScreen(viewModel: GameViewModel) {
                     )
                 }
 
-                // Interactive "Walk to Your House" slider
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = if (reachedHouse) "Tum apne ghar pahunch gaye! ✅" else "Slide karke apne ghar tak chalo (${(walkProgress * 100).toInt()}%)",
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Slider(
-                    value = walkProgress,
-                    onValueChange = { walkProgress = it },
-                    modifier = Modifier.fillMaxWidth()
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Interactive animated run-to-house track
+                AnimatedHouseRunTrack(
+                    progress = walkProgress,
+                    accent = accent,
+                    houseEmoji = houseEmoji,
+                    playerEmoji = playerEmoji,
+                    onRunStep = {
+                        if (!reachedHouse) {
+                            walkProgress = (walkProgress + 0.2f).coerceAtMost(1f)
+                            viewModel.playFootstep()
+                        }
+                    }
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = info.rewardText,
                     color = KarmaEmerald,
