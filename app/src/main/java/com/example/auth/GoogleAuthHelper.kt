@@ -3,7 +3,10 @@ package com.example.auth
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
+import java.security.MessageDigest
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -29,6 +32,32 @@ tailrec fun Context?.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+fun getAppSigningFingerprint(context: Context, algorithm: String = "SHA-1"): String? {
+    return try {
+        val pm = context.packageManager
+        val pkgName = context.packageName
+        val certBytes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val info = pm.getPackageInfo(pkgName, PackageManager.GET_SIGNING_CERTIFICATES)
+            val signingInfo = info.signingInfo ?: return null
+            val sigs = if (signingInfo.hasMultipleSigners()) {
+                signingInfo.apkContentsSigners
+            } else {
+                signingInfo.signingCertificateHistory
+            }
+            sigs?.firstOrNull()?.toByteArray()
+        } else {
+            @Suppress("DEPRECATION")
+            val info = pm.getPackageInfo(pkgName, PackageManager.GET_SIGNATURES)
+            @Suppress("DEPRECATION")
+            info.signatures?.firstOrNull()?.toByteArray()
+        } ?: return null
+        val digest = MessageDigest.getInstance(algorithm).digest(certBytes)
+        digest.joinToString(":") { "%02X".format(it) }
+    } catch (_: Exception) {
+        null
+    }
 }
 
 fun attemptAutoSignIn(
@@ -119,7 +148,10 @@ fun onGoogleSignInClicked(
             val looksLikeConfigError = listOf("28444", "developer", "sha", "certificate", "misconfig", "10:", "reauth")
                 .any { msg.contains(it, ignoreCase = true) }
             if (looksLikeConfigError) {
-                onAuthError("Google Sign-In setup error (SHA-1 mismatch). Add this APK's keystore SHA-1 fingerprint in Firebase Console for com.aistudio.worldofkarma.xkqzm.")
+                val sha1 = getAppSigningFingerprint(context, "SHA-1") ?: "Unavailable"
+                onAuthError(
+                    "Google Sign-In SHA-1 mismatch.\nAdd this APK's SHA-1 in Firebase Console for com.aistudio.worldofkarma.xkqzm:\n$sha1\n(${msg.take(90)})"
+                )
             } else {
                 onAuthCancelled()
             }
@@ -131,7 +163,10 @@ fun onGoogleSignInClicked(
             val looksLikeConfigError = listOf("28444", "developer", "sha", "certificate", "misconfig", "10:")
                 .any { msg.contains(it, ignoreCase = true) }
             if (looksLikeConfigError) {
-                onAuthError("Google Sign-In setup error (SHA-1 mismatch). Add this APK's keystore SHA-1 fingerprint in Firebase Console for com.aistudio.worldofkarma.xkqzm.")
+                val sha1 = getAppSigningFingerprint(context, "SHA-1") ?: "Unavailable"
+                onAuthError(
+                    "Google Sign-In SHA-1 mismatch.\nAdd this APK's SHA-1 in Firebase Console for com.aistudio.worldofkarma.xkqzm:\n$sha1\n(${msg.take(90)})"
+                )
             } else {
                 onAuthError(msg.ifBlank { "Google Sign-In failed" })
             }

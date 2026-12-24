@@ -161,9 +161,8 @@ fun WorldHubScreen(viewModel: GameViewModel) {
                             .size(48.dp)
                             .clip(CircleShape)
                             .clickable {
-                                val line = "Welcome to the world of karma, play your karma, sorry play your role safe because karma always returns back"
-                                viewModel.speak(line)
-                                viewModel.showBanner("🔊 $line")
+                                viewModel.playPlaygroundIntro()
+                                viewModel.showBanner("🔊 Play your karma safe, because karma always returns back")
                             }
                             .testTag("hub_voice_btn"),
                         shape = CircleShape,

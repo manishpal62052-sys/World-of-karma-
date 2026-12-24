@@ -507,6 +507,11 @@ class GameViewModel(
         voiceManager.speak(text)
     }
 
+    fun playPlaygroundIntro() {
+        voiceManager.speakerEnabled = isSpeakerOn.value && settings.value.voiceVolume > 0.05f
+        voiceManager.playPlaygroundIntro(settings.value.voiceVolume)
+    }
+
     fun playFootstep() = sfxManager.playFootstep()
     fun playHorn() {
         sfxManager.playHorn()
@@ -521,8 +526,12 @@ class GameViewModel(
         createError.value = null
         createSuccess.value = null
         loginError.value = null
+        val previous = _currentScreen.value
         if (screen == GameScreen.READY_CHECK) resetReady()
         _currentScreen.value = screen
+        if (screen == GameScreen.VILLAGE_EXPLORATION && previous != GameScreen.VILLAGE_EXPLORATION) {
+            playPlaygroundIntro()
+        }
     }
 
     fun handleBackPressed(): Boolean {
@@ -564,7 +573,7 @@ class GameViewModel(
         persist()
         _currentScreen.value = GameScreen.WORLD_HUB
         startPreMatchTimer()
-        speak("Welcome to the world of karma, play your karma, sorry play your role safe because karma always returns back")
+        playPlaygroundIntro()
     }
 
     fun toggleTeamMemberMute(memberId: Int) {

@@ -30,7 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import com.example.R
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import com.example.auth.attemptAutoSignIn
+import com.example.auth.getAppSigningFingerprint
 import com.example.auth.onGoogleSignInClicked
 import com.example.model.GameData
 import com.example.ui.components.KarmaButton
@@ -163,6 +168,13 @@ fun GoogleAuthWelcomeScreen(
                 }
 
                 if (errorMsg != null) {
+                    val isShaError = errorMsg.orEmpty().contains("SHA-1", ignoreCase = true)
+                    val appSha1 = remember(isShaError) {
+                        if (isShaError) getAppSigningFingerprint(context, "SHA-1") else null
+                    }
+                    val appSha256 = remember(isShaError) {
+                        if (isShaError) getAppSigningFingerprint(context, "SHA-256") else null
+                    }
                     Spacer(modifier = Modifier.height(12.dp))
                     Surface(
                         color = KarmaCrimson.copy(alpha = 0.16f),
@@ -170,15 +182,66 @@ fun GoogleAuthWelcomeScreen(
                         border = BorderStroke(1.dp, KarmaCrimson.copy(alpha = 0.6f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = errorMsg.orEmpty(),
-                            color = Color(0xFFFFB4B4),
-                            fontSize = 12.sp,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
-                                .testTag("google_sign_in_error_text")
-                        )
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = errorMsg.orEmpty(),
+                                color = Color(0xFFFFB4B4),
+                                fontSize = 11.sp,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.testTag("google_sign_in_error_text")
+                            )
+                            if (isShaError && (appSha1 != null || appSha256 != null)) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (appSha1 != null) {
+                                        Button(
+                                            onClick = {
+                                                val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                cb.setPrimaryClip(ClipData.newPlainText("APK SHA-1", appSha1))
+                                                Toast.makeText(context, "SHA-1 copied!", Toast.LENGTH_SHORT).show()
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = KarmaGold,
+                                                contentColor = KarmaMidnight
+                                            ),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 48.dp)
+                                                .testTag("copy_sha1_button"),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                                        ) {
+                                            Text("COPY SHA-1", fontSize = 10.sp, fontWeight = FontWeight.Black)
+                                        }
+                                    }
+                                    if (appSha256 != null) {
+                                        Button(
+                                            onClick = {
+                                                val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                                cb.setPrimaryClip(ClipData.newPlainText("APK SHA-256", appSha256))
+                                                Toast.makeText(context, "SHA-256 copied!", Toast.LENGTH_SHORT).show()
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = KarmaViolet,
+                                                contentColor = KarmaMidnight
+                                            ),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 48.dp)
+                                                .testTag("copy_sha256_button"),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                                        ) {
+                                            Text("COPY SHA-256", fontSize = 10.sp, fontWeight = FontWeight.Black)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
